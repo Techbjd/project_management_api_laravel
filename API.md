@@ -139,3 +139,26 @@ Requires membership (`tasks.view`); the controller additionally requires the `ta
 ### DELETE /api/projects/{project}/tasks/{task}
 
 Requires `tasks.delete`. → `200 {"message": "Task deleted."}`.
+
+## Profile
+
+Self-scoped to the authenticated user (requires token, no project permission needed). One profile per user.
+
+| Field | Rules |
+|---|---|
+| `phone` | nullable, string, max 20 |
+| `bio` | nullable, string, max 1000 |
+| `date_of_birth` | nullable, date, before today |
+| `avatar` | nullable image, jpg/jpeg/png/webp, max 2MB (stored on the `public` disk, returned as `avatar_url`; replaced file is deleted) |
+
+### GET /api/profile
+
+→ `200 {"profile": {"id", "phone", "bio", "date_of_birth", "avatar_url", ...}}`, or `404 {"message": "Profile not set up yet."}`.
+
+### POST /api/profile
+
+Create the profile. Already exists → `400`. → `201 {"profile": {...}}`.
+
+### PATCH /api/profile
+
+Update the profile (all fields optional). No profile yet → `404`. → `200 {"profile": {...}}`.
