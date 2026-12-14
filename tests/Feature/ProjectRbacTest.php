@@ -52,7 +52,7 @@ test('owner can delete project but member cannot', function (): void {
 
     $this->withToken(tokenFor($owner))
         ->deleteJson("/api/projects/{$project->id}")
-        ->assertNoContent();
+        ->assertOk();
 
     $this->assertDatabaseMissing('projects', ['id' => $project->id]);
 });
@@ -102,7 +102,7 @@ test('member cannot delete task but manager can', function (): void {
 
     $this->withToken(tokenFor($manager))
         ->deleteJson("/api/projects/{$project->id}/tasks/{$task->id}")
-        ->assertNoContent();
+        ->assertOk();
 });
 
 test('only owner can change member roles', function (): void {
@@ -128,9 +128,9 @@ test('owner membership cannot be removed or demoted', function (): void {
 
     $this->withToken(tokenFor($owner))
         ->deleteJson("/api/projects/{$project->id}/members/{$ownership->id}")
-        ->assertStatus(422);
+        ->assertStatus(400);
 
     $this->withToken(tokenFor($owner))
         ->patchJson("/api/projects/{$project->id}/members/{$ownership->id}", ['role' => 'member'])
-        ->assertStatus(422);
+        ->assertStatus(400);
 });

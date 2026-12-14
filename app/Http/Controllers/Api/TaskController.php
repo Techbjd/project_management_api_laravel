@@ -33,7 +33,7 @@ class TaskController extends Controller
 
         if ($assigneeId !== null) {
             if (! $project->members()->where('user_id', $assigneeId)->exists()) {
-                return response()->json(['message' => 'Assignee must be a project member.'], 422);
+                return response()->json(['message' => 'Assignee must be a project member.'], 400);
             }
 
             if ((int) $assigneeId !== $user->id && ! $user->hasProjectPermission($project, 'tasks.assign')) {
@@ -74,7 +74,7 @@ class TaskController extends Controller
         $assigneeId = $request->input('assignee_id');
 
         if ($assigneeId !== null && ! $project->members()->where('user_id', $assigneeId)->exists()) {
-            return response()->json(['message' => 'Assignee must be a project member.'], 422);
+            return response()->json(['message' => 'Assignee must be a project member.'], 400);
         }
 
         $task->update($request->safe()->only(['title', 'description', 'status', 'priority', 'due_date', 'assignee_id']));
@@ -88,6 +88,6 @@ class TaskController extends Controller
 
         $task->delete();
 
-        return response()->json(null, 204);
+        return response()->json(['message' => 'Task deleted.']);
     }
 }
