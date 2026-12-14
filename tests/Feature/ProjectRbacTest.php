@@ -43,6 +43,19 @@ test('non member cannot view project', function (): void {
         ->assertForbidden();
 });
 
+test('only the creator can update their project', function (): void {
+    ['project' => $project, 'owner' => $owner, 'manager' => $manager] = makeProjectWithRoles();
+
+    $this->withToken(tokenFor($manager))
+        ->patchJson("/api/projects/{$project->id}", ['name' => 'Manager rename'])
+        ->assertForbidden();
+
+    $this->withToken(tokenFor($owner))
+        ->patchJson("/api/projects/{$project->id}", ['name' => 'Owner rename'])
+        ->assertOk()
+        ->assertJsonPath('project.name', 'Owner rename');
+});
+
 test('owner can delete project but member cannot', function (): void {
     ['project' => $project, 'owner' => $owner, 'member' => $member] = makeProjectWithRoles();
 

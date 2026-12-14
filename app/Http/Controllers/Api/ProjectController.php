@@ -43,13 +43,23 @@ class ProjectController extends Controller
 
     public function update(UpdateProjectRequest $request, Project $project): JsonResponse
     {
+        // Only the creator can change their own project.
+        if ($project->created_by !== $request->user()->id) {
+            return response()->json(['message' => 'This action is forbidden.'], 403);
+        }
+
         $project->update($request->safe()->only(['name', 'description']));
 
         return response()->json(['project' => new ProjectResource($project)]);
     }
 
-    public function destroy(Project $project): JsonResponse
+    public function destroy(Request $request, Project $project): JsonResponse
     {
+        // Only the creator can delete their own project.
+        if ($project->created_by !== $request->user()->id) {
+            return response()->json(['message' => 'This action is forbidden.'], 403);
+        }
+
         $project->delete();
 
         return response()->json(['message' => 'Project deleted.']);

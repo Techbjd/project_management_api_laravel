@@ -41,7 +41,7 @@ class RolePermissionSeeder extends Seeder
             'tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign', 'tasks.delete',
         ],
         'manager' => [
-            'projects.view', 'projects.update',
+            'projects.view',
             'members.view', 'members.invite', 'members.remove',
             'tasks.view', 'tasks.create', 'tasks.update', 'tasks.assign', 'tasks.delete',
         ],

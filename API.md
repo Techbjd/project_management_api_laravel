@@ -58,8 +58,8 @@ Roles are project-scoped (`roles` table, assigned via `project_members.role_id`)
 
 | Role | Grants |
 |---|---|
-| `owner` | All 12 permissions |
-| `manager` | All except `projects.delete`, `roles.assign` |
+| `owner` | All 12 permissions; also the only one who can update/delete projects they created |
+| `manager` | All except `projects.delete`, `projects.update`, `roles.assign` |
 | `member` | `projects.view`, `members.view`, `tasks.view`, `tasks.create` (+ update of own/assigned tasks) |
 | `viewer` | `projects.view`, `members.view`, `tasks.view` |
 
@@ -83,11 +83,11 @@ Requires `projects.view`. → `200 {"project": {...}}`.
 
 ### PATCH /api/projects/{project}
 
-Requires `projects.update`. Body: `name`, `description` (optional). → `200`.
+Creator only (must be the user who created the project). Body: `name`, `description` (optional). → `200`. Others → `403`.
 
 ### DELETE /api/projects/{project}
 
-Requires `projects.delete`. Cascades to members and tasks. → `200 {"message": "Project deleted."}`.
+Creator only. Cascades to members and tasks. → `200 {"message": "Project deleted."}`. Others → `403`.
 
 ## Project members
 
