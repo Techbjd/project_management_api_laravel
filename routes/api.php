@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\ProjectMemberController;
+use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
@@ -12,5 +15,27 @@ Route::prefix('auth')->group(function (): void {
     Route::middleware('auth.token')->group(function (): void {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
+    });
+});
+
+Route::middleware('auth.token')->prefix('projects')->group(function (): void {
+    Route::get('/', [ProjectController::class, 'index']);
+    Route::post('/', [ProjectController::class, 'store']);
+
+    Route::prefix('{project}')->scopeBindings()->group(function (): void {
+        Route::get('/', [ProjectController::class, 'show'])->middleware('project.can:projects.view');
+        Route::patch('/', [ProjectController::class, 'update'])->middleware('project.can:projects.update');
+        Route::delete('/', [ProjectController::class, 'destroy'])->middleware('project.can:projects.delete');
+
+        Route::get('members', [ProjectMemberController::class, 'index'])->middleware('project.can:members.view');
+        Route::post('members', [ProjectMemberController::class, 'store'])->middleware('project.can:members.invite');
+        Route::patch('members/{member}', [ProjectMemberController::class, 'update'])->middleware('project.can:roles.assign');
+        Route::delete('members/{member}', [ProjectMemberController::class, 'destroy'])->middleware('project.can:members.remove');
+
+        Route::get('tasks', [TaskController::class, 'index'])->middleware('project.can:tasks.view');
+        Route::post('tasks', [TaskController::class, 'store'])->middleware('project.can:tasks.create');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->middleware('project.can:tasks.view');
+        Route::patch('tasks/{task}', [TaskController::class, 'update'])->middleware('project.can:tasks.view');
+        Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.can:tasks.delete');
     });
 });

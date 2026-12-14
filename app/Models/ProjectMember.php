@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ProjectMemberRole;
 use Database\Factories\ProjectMemberFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,7 @@ use InvalidArgumentException;
  * @property int $id
  * @property int $project_id
  * @property int $user_id
- * @property ProjectMemberRole $role
+ * @property int $role_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -26,44 +25,44 @@ class ProjectMember extends Model
     protected $fillable = [
         'project_id',
         'user_id',
-        'role',
+        'role_id',
     ];
-
-    protected $attributes = [
-        'role' => 'member',
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'role' => ProjectMemberRole::class,
-        ];
-    }
 
     protected static function booted(): void
     {
-        // Application-level guard for "one owner per project" on drivers
-        // without a partial unique index (e.g. MySQL). PostgreSQL/SQLite
-        // also enforce this via project_members_single_owner.
+        // Application-level guard for "one owner per project".
         static::saving(function (ProjectMember $member): void {
-            $role = $member->role instanceof ProjectMemberRole
-                ? $member->role->value
-                : $member->role;
+            if (! $member->isOwnerRole()) {
+                return;
+            }
 
-            if ($role === ProjectMemberRole::Owner->value) {
-                $exists = static::where('project_id', $member->project_id)
-                    ->where('role', ProjectMemberRole::Owner)
-                    ->when($member->exists, fn ($query) => $query->where('id', '!=', $member->id))
-                    ->exists();
+            $exists = static::where('project_id', $member->project_id)
+                ->where('role_id', $member->role_id)
+                ->when($member->exists, fn ($query) => $query->where('id', '!=', $member->id))
+                ->exists();
 
-                if ($exists) {
-                    throw new InvalidArgumentException('Project already has an owner.');
-                }
+            if ($exists) {
+                throw new InvalidArgumentException('Project already has an owner.');
             }
         });
+    }
+
+    /**
+     * Whether this membership carries the owner role.
+     */
+    public function isOwnerRole(): bool
+    {
+        $role = $this->relationLoaded('role') ? $this->role : $this->role()->first();
+
+        return $role?->name === 'owner';
+    }
+
+    /**
+     * @return BelongsTo<Role, $this>
+     */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
     }
 
     /**

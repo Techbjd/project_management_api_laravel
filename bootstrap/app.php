@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateToken;
+use App\Http\Middleware\EnsureProjectPermission;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['auth.token' => AuthenticateToken::class]);
+        $middleware->alias([
+            'auth.token' => AuthenticateToken::class,
+            'project.can' => EnsureProjectPermission::class,
+        ]);
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

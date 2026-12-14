@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ProjectMemberRole;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -58,7 +57,7 @@ class Project extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'project_members')
-            ->withPivot('role')
+            ->withPivot('role_id')
             ->withTimestamps();
     }
 
@@ -79,6 +78,6 @@ class Project extends Model
      */
     public function owners(): HasMany
     {
-        return $this->hasMany(ProjectMember::class)->where('role', ProjectMemberRole::Owner);
+        return $this->hasMany(ProjectMember::class)->whereHas('role', fn ($query) => $query->where('name', 'owner'));
     }
 }

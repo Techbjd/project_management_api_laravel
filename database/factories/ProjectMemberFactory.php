@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Enums\ProjectMemberRole;
 use App\Models\Project;
 use App\Models\ProjectMember;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +18,7 @@ class ProjectMemberFactory extends Factory
         return [
             'project_id' => Project::factory(),
             'user_id' => User::factory(),
-            'role' => fake()->randomElement(ProjectMemberRole::cases()),
+            'role_id' => Role::factory(),
         ];
     }
 }

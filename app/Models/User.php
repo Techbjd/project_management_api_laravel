@@ -87,7 +87,7 @@ class User extends Authenticatable
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_members')
-            ->withPivot('role')
+            ->withPivot('role_id')
             ->withTimestamps();
     }
 
@@ -105,6 +105,41 @@ class User extends Authenticatable
     public function assignedTasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assignee_id');
+    }
+
+    /**
+     * The user's membership in the given project, if any.
+     */
+    public function projectMembership(Project|int $project): ?ProjectMember
+    {
+        $projectId = $project instanceof Project ? $project->getKey() : $project;
+
+        return $this->projectMemberships()
+            ->with('role')
+            ->where('project_id', $projectId)
+            ->first();
+    }
+
+    /**
+     * The user's role in the given project, if any.
+     */
+    public function projectRole(Project|int $project): ?Role
+    {
+        return $this->projectMembership($project)?->role;
+    }
+
+    /**
+     * Check a project-scoped permission through the user's role.
+     */
+    public function hasProjectPermission(Project|int $project, string $permission): bool
+    {
+        $role = $this->projectRole($project);
+
+        if ($role === null) {
+            return false;
+        }
+
+        return $role->permissions()->where('name', $permission)->exists();
     }
 
     /**
