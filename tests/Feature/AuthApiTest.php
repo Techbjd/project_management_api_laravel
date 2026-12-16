@@ -50,7 +50,7 @@ test('login rejects bad credentials', function () {
     $this->postJson('/api/auth/login', [
         'email' => 'a@example.com',
         'password' => 'wrong-password',
-    ])->assertStatus(400);
+    ])->assertUnauthorized()->assertJsonPath('message', 'Invalid credentials.');
 });
 
 test('each project role can login and logout', function (string $role) {
@@ -81,6 +81,24 @@ test('each project role can login and logout', function (string $role) {
 
     expect(Role::where('name', $role)->exists())->toBeTrue();
 })->with(['owner', 'manager', 'member', 'viewer']);
+
+test('user search needs auth, matches name only and never returns emails', function () {
+    $this->getJson('/api/users/search?q=alice')->assertUnauthorized();
+
+    $user = User::factory()->create(['name' => 'Alice Worker', 'email' => 'alice@example.com']);
+    $token = $user->createToken('test');
+
+    $this->withToken($token)->getJson('/api/users/search?q=a')->assertStatus(400);
+
+    $this->withToken($token)->getJson('/api/users/search?q=aliCe')
+        ->assertOk()
+        ->assertJsonFragment(['name' => 'Alice Worker'])
+        ->assertJsonMissing(['email' => 'alice@example.com']);
+
+    $this->withToken($token)->getJson('/api/users/search?q=example.com')
+        ->assertOk()
+        ->assertJsonCount(0, 'users');
+});
 
 test('logout revokes only the current token', function () {
     $user = User::factory()->create(['password' => 'password123']);

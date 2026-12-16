@@ -18,6 +18,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'invite_code' => $this->invite_code,
             'created_at' => $this->created_at,
         ];
     }

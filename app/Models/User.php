@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $invite_code
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $remember_token
@@ -33,6 +34,20 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        // Every user gets a unique shareable invite code at creation.
+        static::creating(function (User $user): void {
+            if (empty($user->invite_code)) {
+                do {
+                    $code = strtoupper(Str::random(8));
+                } while (static::where('invite_code', $code)->exists());
+
+                $user->invite_code = $code;
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

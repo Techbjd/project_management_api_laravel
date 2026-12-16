@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -32,9 +31,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->string('email')->lower()->toString())->first();
 
         if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
-            ]);
+            return response()->json(['message' => 'Invalid credentials.'], 401);
         }
 
         $token = $user->createToken('api');

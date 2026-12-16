@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
@@ -24,6 +25,8 @@ Route::middleware('auth.token')->prefix('profile')->group(function (): void {
     Route::post('/', [ProfileController::class, 'store']);
     Route::patch('/', [ProfileController::class, 'update']);
 });
+
+Route::middleware('auth.token')->get('users/search', [UserController::class, 'search']);
 
 Route::middleware('auth.token')->prefix('projects')->group(function (): void {
     Route::get('/', [ProjectController::class, 'index']);
