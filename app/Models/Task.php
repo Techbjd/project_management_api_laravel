@@ -14,13 +14,17 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property int|null $ticket_number
  * @property int $project_id
  * @property int $created_by
  * @property int|null $assignee_id
  * @property string $title
+ * @property string|null $subtitle
  * @property string|null $description
  * @property TaskStatus $status
  * @property TaskPriority $priority
+ * @property string|null $estimated_hours
+ * @property array<int, string>|null $labels
  * @property Carbon|null $due_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -35,9 +39,12 @@ class Task extends Model
         'created_by',
         'assignee_id',
         'title',
+        'subtitle',
         'description',
         'status',
         'priority',
+        'estimated_hours',
+        'labels',
         'due_date',
     ];
 
@@ -52,10 +59,24 @@ class Task extends Model
     protected function casts(): array
     {
         return [
+            'ticket_number' => 'integer',
             'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
+            'estimated_hours' => 'decimal:2',
+            'labels' => 'array',
             'due_date' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Auto-assign the next per-project ticket number (1, 2, 3...).
+        static::creating(function (Task $task): void {
+            if ($task->ticket_number === null) {
+                $max = static::where('project_id', $task->project_id)->max('ticket_number');
+                $task->ticket_number = ($max ?? 0) + 1;
+            }
+        });
     }
 
     /**

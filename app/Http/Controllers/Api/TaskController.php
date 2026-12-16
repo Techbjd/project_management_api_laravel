@@ -3,23 +3,34 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IndexTaskRequest;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TaskController extends Controller
 {
-    public function index(Request $request, Project $project): AnonymousResourceCollection
+    public function index(IndexTaskRequest $request, Project $project): AnonymousResourceCollection
     {
+        $filters = $request->validated();
+        $search = $filters['q'] ?? null;
+
         $tasks = $project->tasks()
             ->with('assignee')
-            ->when($request->string('status')->toString(), fn ($query, $status) => $query->where('status', $status))
-            ->when($request->integer('assignee_id'), fn ($query, $assignee) => $query->where('assignee_id', $assignee))
+            ->when($search !== null, fn ($query) => $query->where(function ($query) use ($search): void {
+                $term = '%'.strtolower(addcslashes($search, '%_\\')).'%';
+
+                $query->whereRaw('LOWER(title) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(subtitle) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(description) LIKE ?', [$term]);
+            }))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['priority'] ?? null, fn ($query, $priority) => $query->where('priority', $priority))
+            ->when($filters['assignee_id'] ?? null, fn ($query, $assignee) => $query->where('assignee_id', $assignee))
             ->latest()
             ->paginate(15);
 
@@ -42,7 +53,7 @@ class TaskController extends Controller
         }
 
         $task = $project->tasks()->create([
-            ...$request->safe()->only(['title', 'description', 'status', 'priority', 'due_date', 'assignee_id']),
+            ...$request->safe()->only(['title', 'subtitle', 'description', 'status', 'priority', 'estimated_hours', 'labels', 'due_date', 'assignee_id']),
             'created_by' => $user->id,
         ]);
 
@@ -77,7 +88,7 @@ class TaskController extends Controller
             return response()->json(['message' => 'Assignee must be a project member.'], 400);
         }
 
-        $task->update($request->safe()->only(['title', 'description', 'status', 'priority', 'due_date', 'assignee_id']));
+        $task->update($request->safe()->only(['title', 'subtitle', 'description', 'status', 'priority', 'estimated_hours', 'labels', 'due_date', 'assignee_id']));
 
         return response()->json(['task' => new TaskResource($task->load('assignee'))]);
     }

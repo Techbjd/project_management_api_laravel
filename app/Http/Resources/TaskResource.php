@@ -16,11 +16,15 @@ class TaskResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'ticket_number' => $this->ticket_number,
             'project_id' => $this->project_id,
             'title' => $this->title,
+            'subtitle' => $this->subtitle,
             'description' => $this->description,
             'status' => $this->status->value,
             'priority' => $this->priority->value,
+            'estimated_hours' => $this->estimated_hours,
+            'labels' => $this->labels ?? [],
             'due_date' => $this->due_date?->toDateString(),
             'created_by' => $this->created_by,
             'assignee' => $this->whenLoaded('assignee', fn () => [
