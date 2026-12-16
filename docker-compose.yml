@@ -1,0 +1,21 @@
+services:
+  pgsql:
+    image: postgres:16-alpine
+    container_name: product_management_pgsql
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: product_management
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgsql_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d product_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgsql_data:
