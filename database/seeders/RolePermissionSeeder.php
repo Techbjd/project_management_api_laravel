@@ -55,6 +55,8 @@ class RolePermissionSeeder extends Seeder
             'members.view',
             'tasks.view',
         ],
+        // Placed on the team but granted nothing. Sees nothing, can do nothing.
+        'guest' => [],
     ];
 
     /**
@@ -67,6 +69,7 @@ class RolePermissionSeeder extends Seeder
         'manager' => 'Manages tasks and members. Cannot delete the project or change roles.',
         'member' => 'Works on tasks. Can create tasks and update tasks assigned to them.',
         'viewer' => 'Read-only access to the project and its tasks.',
+        'guest' => 'Placed on the team but has no access yet.',
     ];
 
     /**

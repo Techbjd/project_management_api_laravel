@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\ProjectInvitationController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\UserController;
@@ -28,6 +29,12 @@ Route::middleware('auth.token')->prefix('profile')->group(function (): void {
 
 Route::middleware('auth.token')->get('users/search', [UserController::class, 'search']);
 
+Route::middleware('auth.token')->prefix('invitations')->group(function (): void {
+    Route::get('/', [ProjectInvitationController::class, 'mine']);
+    Route::post('{invitation}/accept', [ProjectInvitationController::class, 'accept']);
+    Route::post('{invitation}/decline', [ProjectInvitationController::class, 'decline']);
+});
+
 Route::middleware('auth.token')->prefix('projects')->group(function (): void {
     Route::get('/', [ProjectController::class, 'index']);
     Route::post('/', [ProjectController::class, 'store']);
@@ -38,7 +45,9 @@ Route::middleware('auth.token')->prefix('projects')->group(function (): void {
         Route::delete('/', [ProjectController::class, 'destroy'])->middleware('project.can:projects.delete');
 
         Route::get('members', [ProjectMemberController::class, 'index'])->middleware('project.can:members.view');
-        Route::post('members', [ProjectMemberController::class, 'store'])->middleware('project.can:members.invite');
+        Route::get('invitations', [ProjectInvitationController::class, 'index'])->middleware('project.can:members.view');
+        Route::post('invitations', [ProjectInvitationController::class, 'store'])->middleware('project.can:members.invite');
+        Route::delete('invitations/{invitation}', [ProjectInvitationController::class, 'destroy'])->middleware('project.can:members.invite');
         Route::patch('members/{member}', [ProjectMemberController::class, 'update'])->middleware('project.can:roles.assign');
         Route::delete('members/{member}', [ProjectMemberController::class, 'destroy'])->middleware('project.can:members.remove');
 

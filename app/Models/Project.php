@@ -62,6 +62,16 @@ class Project extends Model
     }
 
     /**
+     * Invitations sent for this project (pending, accepted or declined).
+     *
+     * @return HasMany<ProjectInvitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(ProjectInvitation::class);
+    }
+
+    /**
      * Tasks belonging to this project.
      *
      * @return HasMany<Task, $this>

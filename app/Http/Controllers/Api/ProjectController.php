@@ -16,7 +16,18 @@ class ProjectController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $projects = $request->user()->projects()->withCount('members')->paginate(15);
+        // Memberships whose role grants no permissions (e.g. guest)
+        // are placed on the team but get no access, so hide them here.
+        // Note: wherePivot must be called on the BelongsToMany relation
+        // itself, not inside when(), which forwards to the base query
+        // builder and misreads it as a dynamic where on a "pivot" column.
+        $memberships = $request->user()->projects();
+
+        if ($guestId = Role::where('name', 'guest')->value('id')) {
+            $memberships->wherePivot('role_id', '!=', $guestId);
+        }
+
+        $projects = $memberships->withCount('members')->paginate(15);
 
         return ProjectResource::collection($projects);
     }
