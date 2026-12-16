@@ -5,9 +5,13 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-/resources/js/actions
-/resources/js/routes
-/resources/js/wayfinder
+/resources/js
+/resources/css
+/package.json
+/package-lock.json
+/pnpm-workspace.yaml
+/vite.config.ts
+/tsconfig.json
 /storage/*.key
 /storage/pail
 /vendor
